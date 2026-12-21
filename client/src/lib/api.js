@@ -7,7 +7,7 @@ export class ApiError extends Error {
     this.details = details;
   }
 
-  // Maps server-side validation errors to { fieldName: message } for forms.
+  // { field: message } for the forms
   fieldErrors() {
     return Object.fromEntries(this.details.map((d) => [d.field, d.message]));
   }

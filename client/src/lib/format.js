@@ -9,7 +9,7 @@ export function timeAgo(date) {
   return new Date(date).toLocaleDateString();
 }
 
-// Turns /orders/:id into /orders/1 so the try-it panel starts with a callable path.
+// /orders/:id -> /orders/1 for the try panel
 export function examplePath(pattern) {
   return pattern.replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, '1');
 }

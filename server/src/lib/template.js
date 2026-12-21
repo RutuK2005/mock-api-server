@@ -1,7 +1,6 @@
 const PLACEHOLDER = /\{\{\s*(params|query)\.([A-Za-z0-9_]+)\s*\}\}/g;
 
-// Replaces {{params.x}} and {{query.x}} inside string values of a JSON body.
-// Only strings are touched, so the structure of the response never changes.
+// fills {{params.x}} / {{query.x}} in string values, leaves everything else as is
 export function renderTemplate(value, context) {
   if (typeof value === 'string') {
     return value.replace(PLACEHOLDER, (match, source, key) => {

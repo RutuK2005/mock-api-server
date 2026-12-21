@@ -11,7 +11,7 @@ const requestLogSchema = new mongoose.Schema({
   outcome: { type: String, enum: ['matched', 'injected-failure', 'not-found', 'disabled'], required: true },
   delayMs: { type: Number, default: 0 },
   durationMs: { type: Number, required: true },
-  // Logs are debugging data, so MongoDB deletes them automatically after a day.
+  // TTL index, mongo removes logs after 24h
   createdAt: { type: Date, default: Date.now, expires: '24h' },
 });
 

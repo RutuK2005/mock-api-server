@@ -18,8 +18,6 @@ export default function RequestLog({ projectId, refreshKey, onCleared }) {
   const [expanded, setExpanded] = useState(null)
   const [error, setError] = useState('')
 
-  // State is only set in the promise callbacks, after the request settles, so
-  // the polling effect below never sets state synchronously.
   const load = useCallback(
     () =>
       api.listLogs(projectId, { outcome }).then(
@@ -32,7 +30,7 @@ export default function RequestLog({ projectId, refreshKey, onCleared }) {
     [projectId, outcome],
   )
 
-  // Poll while the tab is open so calls from outside the dashboard show up too.
+  // poll so requests from other apps show up
   useEffect(() => {
     load()
     const timer = setInterval(load, POLL_MS)
@@ -65,7 +63,7 @@ export default function RequestLog({ projectId, refreshKey, onCleared }) {
             </button>
           ))}
         </div>
-        <span className="muted small">Updates every {POLL_MS / 1000}s · kept for 24 hours</span>
+        <span className="muted small">Refreshes every {POLL_MS / 1000}s, kept for 24h</span>
         <button type="button" className="secondary small-button" onClick={clear} disabled={logs.length === 0}>
           Clear log
         </button>

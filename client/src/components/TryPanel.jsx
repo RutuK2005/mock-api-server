@@ -28,7 +28,7 @@ export default function TryPanel({ baseUrl, endpoint, onClose, onSent }) {
       try {
         body = text ? JSON.stringify(JSON.parse(text), null, 2) : ''
       } catch {
-        // Not JSON; show the raw text.
+        // not json, show as text
       }
       setResult({
         status: res.status,

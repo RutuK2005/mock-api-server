@@ -6,7 +6,7 @@ import { notFound } from '../lib/httpError.js';
 import { validateObjectId } from '../middleware/validate.js';
 import { logQuerySchema } from '../validation/schemas.js';
 
-// Mounted at /api/projects/:projectId
+// /api/projects/:projectId
 const router = Router({ mergeParams: true });
 
 router.get('/logs', validateObjectId('projectId'), async (req, res) => {
@@ -23,7 +23,7 @@ router.delete('/logs', validateObjectId('projectId'), async (req, res) => {
   res.json({ deleted: deletedCount });
 });
 
-// Summary for the dashboard: totals per outcome and latency over the last 24 hours.
+// last 24h counts for the dashboard
 router.get('/stats', validateObjectId('projectId'), async (req, res) => {
   if (!(await Project.exists({ _id: req.params.projectId }))) throw notFound('Project');
 

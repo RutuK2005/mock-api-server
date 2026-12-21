@@ -6,8 +6,7 @@ import { findBestMatch, normalizePath } from '../lib/pathPattern.js';
 import { renderTemplate } from '../lib/template.js';
 import { shouldFail, sleep } from '../lib/chaos.js';
 
-// Mounted at /m/:slug. Everything after the slug is the mock path,
-// e.g. GET /m/shop/orders/42 is matched against the "shop" project's endpoints.
+// mounted at /m/:slug, e.g. GET /m/shop/orders/42 -> project "shop", path /orders/42
 export function createMockRouter({ random = Math.random, wait = sleep } = {}) {
   const router = Router({ mergeParams: true });
 
@@ -36,7 +35,7 @@ export function createMockRouter({ random = Math.random, wait = sleep } = {}) {
       }).catch((err) => console.error('Failed to save request log:', err.message));
     };
 
-    // HEAD is answered by the matching GET endpoint, like a normal HTTP server.
+    // HEAD uses the GET endpoint
     const lookupMethod = method === 'HEAD' ? 'GET' : method;
     const endpoints = await Endpoint.find({ project: project._id, method: lookupMethod }).lean();
     const match = findBestMatch(endpoints, path);

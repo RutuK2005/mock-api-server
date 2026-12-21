@@ -10,7 +10,7 @@ function splitSegments(path) {
   return normalizePath(path).split('/').filter(Boolean);
 }
 
-// Returns null when the pattern is valid, otherwise a human-readable reason.
+// returns null if valid, otherwise the error message
 export function validatePattern(pattern) {
   if (!pattern.startsWith('/')) return 'Path must start with "/"';
   if (pattern.length > 200) return 'Path must be at most 200 characters';
@@ -29,8 +29,7 @@ export function validatePattern(pattern) {
   return null;
 }
 
-// Matches a concrete request path against a pattern such as /orders/:id.
-// Returns the captured params, or null if it does not match.
+// '/orders/:id' + '/orders/42' -> { id: '42' }, null if no match
 export function matchPattern(pattern, requestPath) {
   const patternSegments = splitSegments(pattern);
   const pathSegments = splitSegments(requestPath);
@@ -51,9 +50,8 @@ export function matchPattern(pattern, requestPath) {
   return params;
 }
 
-// When several patterns match, the most specific wins: reading left to right,
-// the first segment where they differ decides, and a literal beats a :param.
-// So /users/me beats /users/:id, and /users/:id/posts beats /:type/:id/posts.
+// static segment beats :param at the first position where two patterns differ
+// e.g. /users/me wins over /users/:id
 function compareSpecificity(a, b) {
   const sa = splitSegments(a);
   const sb = splitSegments(b);
@@ -75,8 +73,7 @@ export function findBestMatch(endpoints, requestPath) {
   return candidates[0] ?? null;
 }
 
-// Two patterns that differ only in parameter names (/orders/:id vs /orders/:orderId)
-// would match exactly the same requests, so they are treated as duplicates.
+// /orders/:id and /orders/:orderId match the same requests -> same shape
 export function patternShape(pattern) {
   return splitSegments(pattern)
     .map((segment) => (segment.startsWith(':') ? ':' : segment))

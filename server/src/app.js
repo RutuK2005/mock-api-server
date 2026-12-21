@@ -14,7 +14,7 @@ export function createApp({ clientOrigin = 'http://localhost:5173', mockOptions,
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
 
-  // Separate budgets, so heavy traffic to mock endpoints cannot lock out the dashboard.
+  // separate limiters so mock traffic can't block the dashboard
   const makeLimiter = () =>
     rateLimit({
       windowMs: 60 * 1000,
@@ -26,7 +26,6 @@ export function createApp({ clientOrigin = 'http://localhost:5173', mockOptions,
 
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
-  // The dashboard API is only for the frontend.
   const api = express.Router();
   api.use(cors({ origin: clientOrigin }));
   api.use(makeLimiter());
@@ -36,7 +35,7 @@ export function createApp({ clientOrigin = 'http://localhost:5173', mockOptions,
   api.use('/endpoints', endpointsRouter);
   app.use('/api', api);
 
-  // Mock endpoints are meant to be called from any app under test, so CORS is open.
+  // mocks get called from any frontend, so allow all origins here
   app.use('/m/:slug', cors(), makeLimiter(), createMockRouter(mockOptions));
 
   app.use(notFoundHandler);

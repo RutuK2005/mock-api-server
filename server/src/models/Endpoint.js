@@ -9,7 +9,7 @@ const endpointSchema = new mongoose.Schema(
     path: { type: String, required: true, trim: true },
     description: { type: String, trim: true, maxlength: 280, default: '' },
     status: { type: Number, min: 100, max: 599, default: 200 },
-    // Stored as any JSON value so arrays, objects and primitives all round-trip.
+    // any JSON value (object, array, string...)
     body: { type: mongoose.Schema.Types.Mixed, default: null },
     delayMs: { type: Number, min: 0, max: 10000, default: 0 },
     failureRate: { type: Number, min: 0, max: 100, default: 0 },

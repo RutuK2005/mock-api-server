@@ -10,8 +10,6 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // State is only set in the promise callbacks, after the request settles, so
-  // calling this from the mount effect below never sets state synchronously.
   const loadProjects = useCallback(
     () =>
       api

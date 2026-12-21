@@ -6,9 +6,9 @@ import { patternShape } from '../lib/pathPattern.js';
 import { validateBody, validateObjectId } from '../middleware/validate.js';
 import { endpointCreateSchema, endpointUpdateSchema } from '../validation/schemas.js';
 
-// Mounted at /api/projects/:projectId/endpoints
+// /api/projects/:projectId/endpoints
 export const projectEndpointsRouter = Router({ mergeParams: true });
-// Mounted at /api/endpoints
+// /api/endpoints
 export const endpointsRouter = Router();
 
 async function assertNoConflict(projectId, method, path, ignoreId) {

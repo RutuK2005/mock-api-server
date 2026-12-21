@@ -36,7 +36,7 @@ export default function EndpointTable({ endpoints, onEdit, onDelete, onToggle, o
             <td>{endpoint.delayMs > 0 ? `${endpoint.delayMs} ms` : <span className="muted">none</span>}</td>
             <td>
               {endpoint.failureRate > 0
-                ? <span className="chaos-tag">{endpoint.failureRate}% → {endpoint.failureStatus}</span>
+                ? <span className="chaos-tag">{endpoint.failureRate}% ({endpoint.failureStatus})</span>
                 : <span className="muted">none</span>}
             </td>
             <td>

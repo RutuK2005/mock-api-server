@@ -32,7 +32,7 @@ function toFormState(endpoint) {
   }
 }
 
-// Client-side checks give instant feedback; the server validates again.
+// quick checks before sending, server validates too
 function validate(form) {
   const errors = {}
   if (!form.path.startsWith('/')) errors.path = 'Path must start with "/"'

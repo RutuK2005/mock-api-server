@@ -27,12 +27,11 @@ export default function ProjectPage({ onProjectsChanged }) {
     try {
       setStats(await api.getStats(projectId))
     } catch {
-      // Stats are secondary; the page still works without them.
+      // not critical, ignore
     }
   }, [projectId])
 
-  // Reset per-project UI state while rendering when the route switches to another
-  // project, instead of in an effect after the stale state has already rendered.
+  // reset tab/try panel when switching projects (during render, not in an effect)
   const [shownProjectId, setShownProjectId] = useState(projectId)
   if (projectId !== shownProjectId) {
     setShownProjectId(projectId)
