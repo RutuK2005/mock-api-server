@@ -24,15 +24,66 @@ The other thing I wanted was a way to test how a frontend behaves when the serve
 
 If two routes can match the same request, the more specific one wins, so `/users/me` beats `/users/:id`. Adding `/orders/:orderId` when `/orders/:id` already exists is rejected, since they'd match exactly the same requests.
 
-## Screenshots
+## Walkthrough
+
+The screenshots use a sample project called "Store API", the backend for an online store that doesn't exist yet.
+
+### 1. A project and its endpoints
 
 ![Endpoints page](docs/screenshots/endpoints.png)
 
+Each project gets a base URL (`/m/store-api` here). Everything under it is served by the endpoints in the table.
+
+The row tells you what each endpoint does: `/orders/:id` waits 1.2 seconds before answering, `/payments/:id/status` fails 40% of the time with a 503, and `/recommendations` is switched off. The boxes at the top count the requests from the last 24 hours.
+
+### 2. Creating or editing an endpoint
+
 ![Endpoint editor](docs/screenshots/editor.png)
+
+You pick the method, path and status code and write the JSON to send back. `{{params.id}}` gets replaced with whatever was in the URL. The Chaos section has the delay and failure settings.
+
+### 3. Calling it from the dashboard
 
 ![Try it panel](docs/screenshots/try-it.png)
 
+"Try" sends a real request to the mock URL. Here `/orders/ord_1001?currency=INR` came back with the id and currency filled in from the URL. It took 1227 ms because of the 1200 ms delay on this endpoint.
+
+### 4. An injected failure
+
+![Injected failure](docs/screenshots/try-failure.png)
+
+Calling the flaky payments endpoint a few times eventually returns a 503. The dashboard marks it as an injected failure so you know it was on purpose and not a bug in the server.
+
+### 5. Calling it from outside
+
+The mock URLs are normal HTTP, so curl, Postman or your own frontend can call them:
+
+```
+$ curl -i "http://localhost:5000/m/store-api/orders/42?currency=INR"
+HTTP/1.1 200 OK
+X-Mock-Endpoint: GET /orders/:id
+Content-Type: application/json; charset=utf-8
+
+{"id":"42","status":"shipped","currency":"INR"}
+```
+
+The `X-Mock-Endpoint` header says which endpoint matched, which helps when two paths look alike.
+
+### 6. Request log
+
 ![Request log](docs/screenshots/request-log.png)
+
+Every call to the project shows up here, including ones that didn't match anything (404) and ones to disabled endpoints. You can filter by outcome.
+
+![Request details](docs/screenshots/log-details.png)
+
+Clicking a row shows the query string and request body that were sent.
+
+### 7. Clashing routes are rejected
+
+![Validation error](docs/screenshots/validation.png)
+
+`/orders/:orderId` would match exactly the same URLs as the existing `/orders/:id`, so saving it is refused with a message saying which endpoint it clashes with.
 
 ## Tech stack
 
