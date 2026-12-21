@@ -7,6 +7,13 @@ export default function Sidebar({ projects, loading, error, onChanged }) {
   const [name, setName] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [retrying, setRetrying] = useState(false)
+
+  async function retryLoad() {
+    setRetrying(true)
+    await onChanged() // errors end up in `error`, this doesn't throw
+    setRetrying(false)
+  }
 
   async function handleCreate(event) {
     event.preventDefault()
@@ -52,7 +59,14 @@ export default function Sidebar({ projects, loading, error, onChanged }) {
 
       <p className="sidebar-label">Projects</p>
       {loading && <p className="muted small">Loading...</p>}
-      {error && <p className="field-error">{error}</p>}
+      {error && (
+        <p className="field-error">
+          {projects.length > 0 ? `Couldn't refresh projects: ${error}` : error}
+          <button type="button" className="link-button" onClick={retryLoad} disabled={retrying}>
+            {retrying ? 'Retrying...' : 'Retry'}
+          </button>
+        </p>
+      )}
       {!loading && !error && projects.length === 0 && <p className="muted small">No projects yet.</p>}
       <nav className="project-list">
         {projects.map((project) => (
