@@ -14,7 +14,7 @@ async function start() {
 
   const app = createApp({ clientOrigin: config.clientOrigin });
   const server = app.listen(config.port, () => {
-    console.log(`Mocklab API listening on http://localhost:${config.port}`);
+    console.log(`API listening on http://localhost:${config.port}`);
   });
 
   const shutdown = async () => {

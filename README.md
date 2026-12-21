@@ -1,12 +1,12 @@
-# Mocklab
+# mock-api-server
 
-Mocklab lets you create fake REST APIs from a dashboard. You define an endpoint, say `GET /orders/:id`, and what it should return, and you get a real URL you can call from your frontend, Postman or the browser.
+A small server that lets you create fake REST APIs from a dashboard. You define an endpoint, say `GET /orders/:id`, and what it should return, and you get a real URL you can call from your frontend, Postman or the browser.
 
 I built it for the Frigga Cloud Labs Software Developer Intern assessment.
 
 ## Why
 
-On most projects I've worked on, the frontend is ready before the backend. You end up hardcoding JSON in components and then ripping it out later. With Mocklab you point the frontend at a mock URL instead, and switch the base URL once the real API exists.
+On most projects I've worked on, the frontend is ready before the backend. You end up hardcoding JSON in components and then ripping it out later. With this you point the frontend at a mock URL instead, and switch the base URL once the real API exists.
 
 The other thing I wanted was a way to test how a frontend behaves when the server is slow or flaky. Real APIs fail sometimes and it's hard to reproduce that on purpose, so every endpoint has a delay setting and a failure rate.
 
@@ -106,8 +106,8 @@ You need Node.js 22 or newer and a MongoDB database. A free MongoDB Atlas cluste
 1. Clone and install
 
    ```
-   git clone https://github.com/RutuK2005/mocklab.git
-   cd mocklab
+   git clone https://github.com/RutuK2005/mock-api-server.git
+   cd mock-api-server
    npm --prefix server install
    npm --prefix client install
    ```
@@ -119,7 +119,7 @@ You need Node.js 22 or newer and a MongoDB database. A free MongoDB Atlas cluste
    ```
 
    ```
-   MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/mocklab
+   MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/mock-api
    PORT=5000
    CLIENT_ORIGIN=http://localhost:5173
    ```

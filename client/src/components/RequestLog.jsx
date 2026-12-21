@@ -78,7 +78,7 @@ export default function RequestLog({ projectId, refreshKey, onCleared }) {
       {logs.length === 0 ? (
         <div className="empty">
           <p>No requests yet.</p>
-          <p className="muted small">Calls to this project&apos;s mock URL will appear here.</p>
+          <p className="muted small">Requests to this project&apos;s base URL show up here.</p>
         </div>
       ) : (
         <table className="table log-table">

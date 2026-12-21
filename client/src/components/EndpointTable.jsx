@@ -5,7 +5,7 @@ export default function EndpointTable({ endpoints, onEdit, onDelete, onToggle, o
     return (
       <div className="empty">
         <p>No endpoints yet.</p>
-        <p className="muted small">Add one to get a working URL you can call right away.</p>
+        <p className="muted small">Click "New endpoint" to add one.</p>
       </div>
     )
   }

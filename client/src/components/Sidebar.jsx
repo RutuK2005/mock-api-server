@@ -37,10 +37,7 @@ export default function Sidebar({ projects, loading, error, onChanged }) {
 
   return (
     <aside className="sidebar">
-      <div className="brand">
-        <img src="/favicon.svg" alt="" width="22" height="22" />
-        <span>Mocklab</span>
-      </div>
+      <div className="brand">Mock API Server</div>
 
       <form className="new-project" onSubmit={handleCreate}>
         <label htmlFor="new-project-name" className="sidebar-label">New project</label>
