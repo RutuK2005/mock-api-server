@@ -31,22 +31,33 @@ export default function ProjectPage({ onProjectsChanged }) {
     }
   }, [projectId])
 
-  const load = useCallback(async () => {
-    setError('')
-    try {
-      const [p, e] = await Promise.all([api.getProject(projectId), api.listEndpoints(projectId)])
-      setProject(p)
-      setEndpoints(e)
-      loadStats()
-    } catch (err) {
-      setProject(null)
-      setError(err.status === 404 ? 'This project does not exist anymore.' : err.message)
-    }
-  }, [projectId, loadStats])
-
-  useEffect(() => {
+  // Reset per-project UI state while rendering when the route switches to another
+  // project, instead of in an effect after the stale state has already rendered.
+  const [shownProjectId, setShownProjectId] = useState(projectId)
+  if (projectId !== shownProjectId) {
+    setShownProjectId(projectId)
     setTab('endpoints')
     setTrying(null)
+    setError('')
+  }
+
+  const load = useCallback(
+    () =>
+      Promise.all([api.getProject(projectId), api.listEndpoints(projectId)]).then(
+        ([p, e]) => {
+          setProject(p)
+          setEndpoints(e)
+          loadStats()
+        },
+        (err) => {
+          setProject(null)
+          setError(err.status === 404 ? 'This project does not exist anymore.' : err.message)
+        },
+      ),
+    [projectId, loadStats],
+  )
+
+  useEffect(() => {
     load()
   }, [load])
 

@@ -10,16 +10,22 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const loadProjects = useCallback(async () => {
-    try {
-      setProjects(await api.listProjects())
-      setError('')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  // State is only set in the promise callbacks, after the request settles, so
+  // calling this from the mount effect below never sets state synchronously.
+  const loadProjects = useCallback(
+    () =>
+      api
+        .listProjects()
+        .then(
+          (list) => {
+            setProjects(list)
+            setError('')
+          },
+          (err) => setError(err.message),
+        )
+        .finally(() => setLoading(false)),
+    [],
+  )
 
   useEffect(() => {
     loadProjects()
