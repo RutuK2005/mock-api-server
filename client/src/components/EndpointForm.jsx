@@ -146,7 +146,7 @@ export default function EndpointForm({ projectId, endpoint, onClose, onSaved }) 
           <legend>Chaos</legend>
           <label className="field">
             <span>Delay: <strong>{form.delayMs} ms</strong></span>
-            <input type="range" min={0} max={5000} step={100} value={form.delayMs} onChange={set('delayMs')} />
+            <input type="range" min={0} max={10000} step={250} value={form.delayMs} onChange={set('delayMs')} />
             {errors.delayMs && <small className="field-error">{errors.delayMs}</small>}
           </label>
           <div className="row">
