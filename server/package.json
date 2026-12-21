@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22"
   },
   "dependencies": {
     "cors": "^2.8.6",
