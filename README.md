@@ -127,30 +127,14 @@ No automated tests on the frontend, I tested that by hand. Lint and build both p
 - if you save an endpoint and switch project before it finishes, it can show in the wrong list until refresh (only on screen, data is fine)
 - not deployed anywhere
 
-## Using Code0
+## Code0
 
-We had to use the Code0 VS Code extension for this. I used it (with Claude as the provider) mostly on the frontend once the first version was working. I did use AI help for other parts of the project too, but these three were done in Code0.
+The assessment asked us to use the Code0 extension so I used it for a few things on the frontend after the first version was working (with Claude as the provider). I used AI for other bits of the project too, but these three were done in Code0.
 
-**1. React lint warnings**
+1. **Lint warnings** - the react linter had 3 `set-state-in-effect` warnings. Code0 explained that 2 of them didn't really matter since the state was only set after an await, but the third one was a real issue, when you switched projects the old tab and try panel stayed open for one render. It fixed all 3. It hadn't checked anything in the browser so I did that myself after, switched between projects a bunch and everything resets fine now.
 
-The linter had 3 `set-state-in-effect` warnings. Asked Code0 to explain them and fix without changing behaviour. It said two were harmless (state was only set after an await, the linter just can't see that) but the third was real, switching projects rendered once with the old project's tab and try panel still open. It moved the reset into render and explained why it didn't just use `key={projectId}` (would flash "Loading..." on every switch).
+2. **Retry button** - I'd messed up App.jsx in a local commit and asked it to look. It first said the file was fine (it was comparing against the broken commit lol), then ran the build and found the errors. While doing that it noticed nothing retries if loading projects fails, so I got it to add a retry button. Tested by stopping the API and starting it again.
 
-Checked: lint clean, build and tests pass. It hadn't tested in the browser so I did, switching projects now resets everything properly.
+3. **Race condition** - used the Bug Hunter agent to check if switching projects quickly could show the wrong project. It could, a slow response from the previous project could land after the new one and overwrite it. It also found the same thing in the stats and log filters and fixed those too. I tested it by delaying one project's requests by 2.5s in devtools and switching fast, before the fix it showed the wrong project, after it doesn't.
 
-**2. Retry button**
-
-I had broken App.jsx in a local commit and told it there was an issue. First it said the file was fine because it compared against that same broken commit. Once it ran the build it found the 4 syntax errors and fixed them. It also pointed out that if loading projects fails nothing ever retries, so I had it add a Retry button and a clearer error.
-
-Checked: stopped the API, got the error + Retry, started it again, clicked Retry, projects loaded.
-
-**3. Race condition when switching projects**
-
-Asked the Bug Hunter agent if switching projects fast could let an old response overwrite the new one. It confirmed it (open A, then B, A's slow response lands last and overwrites the page) and found the same issue in stats and the log filters. Fixed with a cleanup flag in the effect and a request counter for the log. It noticed one more related case but left it since it was out of scope (thats the one in limitations).
-
-Checked: slowed one project's requests by 2.5s in the browser and switched quickly. Before the fix the page showed the wrong project, after it stays correct.
-
-**Thoughts**
-
-Good: explains its reasoning, runs lint/build itself, stays in scope and says when it hasn't tested something.
-
-Not so good: can't check UI stuff itself so thats still on you. It took a few tries before running the build on the App.jsx issue, which would have found it straight away. Comments it writes are pretty long, I cut them down.
+Overall it was useful, especially for explaining why something was happening. Main thing is it can't test UI stuff on its own so you still have to check that yourself. Also its comments were way too long so I trimmed them.
