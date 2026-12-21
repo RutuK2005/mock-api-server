@@ -1,0 +1,40 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import { api } from './lib/api.js'
+import Sidebar from './components/Sidebar.jsx'
+import ProjectPage from './pages/ProjectPage.jsx'
+import HomePage from './pages/HomePage.jsx'
+
+export default function App() {
+  const [projects, setProjects] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const loadProjects = useCallback(async () => {
+    try {
+      setProjects(await api.listProjects())
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadProjects()
+  }, [loadProjects])
+
+  return (
+    <div className="layout">
+      <Sidebar projects={projects} loading={loading} error={error} onChanged={loadProjects} />
+      <main className="content">
+        <Routes>
+          <Route path="/" element={<HomePage hasProjects={projects.length > 0} />} />
+          <Route path="/projects/:projectId" element={<ProjectPage onProjectsChanged={loadProjects} />} />
+          <Route path="*" element={<HomePage hasProjects={projects.length > 0} />} />
+        </Routes>
+      </main>
+    </div>
+  )
+}
