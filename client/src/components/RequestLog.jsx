@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import { timeAgo } from '../lib/format.js'
 
@@ -18,17 +18,22 @@ export default function RequestLog({ projectId, refreshKey, onCleared }) {
   const [expanded, setExpanded] = useState(null)
   const [error, setError] = useState('')
 
-  const load = useCallback(
-    () =>
-      api.listLogs(projectId, { outcome }).then(
-        (list) => {
-          setLogs(list)
-          setError('')
-        },
-        (err) => setError(err.message),
-      ),
-    [projectId, outcome],
-  )
+  // polls and filter changes can overlap, only the latest response wins
+  const latestRequest = useRef(0)
+  const load = useCallback(() => {
+    const request = ++latestRequest.current
+    return api.listLogs(projectId, { outcome }).then(
+      (list) => {
+        if (request !== latestRequest.current) return
+        setLogs(list)
+        setError('')
+      },
+      (err) => {
+        if (request !== latestRequest.current) return
+        setError(err.message)
+      },
+    )
+  }, [projectId, outcome])
 
   // poll so requests from other apps show up
   useEffect(() => {

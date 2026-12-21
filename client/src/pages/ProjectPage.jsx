@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, mockBaseUrl } from '../lib/api.js'
 import EndpointTable from '../components/EndpointTable.jsx'
@@ -23,9 +23,16 @@ export default function ProjectPage({ onProjectsChanged }) {
   const [copied, setCopied] = useState(false)
   const [logRefresh, setLogRefresh] = useState(0)
 
+  // stats load from several places, drop responses for a project we already left
+  const openProjectId = useRef(projectId)
+  useLayoutEffect(() => {
+    openProjectId.current = projectId
+  }, [projectId])
+
   const loadStats = useCallback(async () => {
     try {
-      setStats(await api.getStats(projectId))
+      const next = await api.getStats(projectId)
+      if (openProjectId.current === projectId) setStats(next)
     } catch {
       // not critical, ignore
     }
@@ -40,25 +47,26 @@ export default function ProjectPage({ onProjectsChanged }) {
     setError('')
   }
 
-  const load = useCallback(
-    () =>
-      Promise.all([api.getProject(projectId), api.listEndpoints(projectId)]).then(
-        ([p, e]) => {
-          setProject(p)
-          setEndpoints(e)
-          loadStats()
-        },
-        (err) => {
-          setProject(null)
-          setError(err.status === 404 ? 'This project does not exist anymore.' : err.message)
-        },
-      ),
-    [projectId, loadStats],
-  )
-
   useEffect(() => {
-    load()
-  }, [load])
+    // ignore a slow response if we switched project meanwhile
+    let left = false
+    Promise.all([api.getProject(projectId), api.listEndpoints(projectId)]).then(
+      ([p, e]) => {
+        if (left) return
+        setProject(p)
+        setEndpoints(e)
+        loadStats()
+      },
+      (err) => {
+        if (left) return
+        setProject(null)
+        setError(err.status === 404 ? 'This project does not exist anymore.' : err.message)
+      },
+    )
+    return () => {
+      left = true
+    }
+  }, [projectId, loadStats])
 
   useEffect(() => {
     const timer = setInterval(loadStats, 5000)
